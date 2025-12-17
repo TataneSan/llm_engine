@@ -149,6 +149,7 @@ class Gpt2Model {
 
       layernorm_f32(ln_.data(), x_.data(), L.ln1_w.data_as<float>(), L.ln1_b.data_as<float>(), h, 1e-5f);
 
+      // FIXME: check if we can fuse this ln with matvec for better perf
       matvec_f16_f32(L.attn_w_qkv.data_as<std::uint16_t>(), ln_.data(), qkv_.data(), 3 * h, h,
                      L.attn_b_qkv.data_as<float>(), tp_ptr());
 
@@ -184,6 +185,7 @@ class Gpt2Model {
       float logit;
     };
 
+    // std::cout << "Calculating topk..." << std::endl;
     if (tp_.size() <= 0) {
       std::vector<Cand> heap;
       heap.reserve(static_cast<std::size_t>(k));
