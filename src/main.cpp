@@ -1,3 +1,5 @@
+// Entry point for the inference engine
+// TODO: clean up the args parsing logic, it's a mess
 #include <engine/api.h>
 
 #include <cstdlib>
@@ -15,7 +17,11 @@ static void usage(const char* argv0) {
          "       [--temp T] [--top-k K] [--top-p P] [--seed S]\n";
 }
 
-static bool arg_eq(const char* a, const char* b) { return std::string(a) == std::string(b); }
+// helper for args
+static bool arg_eq(const char* a, const char* b) {
+  // slightly inefficient but safe
+  return std::string(a) == std::string(b);
+}
 
 int main(int argc, char** argv) {
   moteur::ModelPaths paths;
@@ -76,6 +82,7 @@ int main(int argc, char** argv) {
 
   try {
     std::string out = moteur::generate_text(paths, prompt, cfg);
+    // std::cerr << "Generation complete" << std::endl;
     std::cout << out << std::flush;
     return 0;
   } catch (const std::exception& e) {
